@@ -1,0 +1,45 @@
+﻿\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{listings,graphicx,hyperref}
+\title{Lab 14: Digital Office in a Box \\ TechNova Secure Solutions}
+\author{Abdul Hadi (Roll No: 024240)}
+\date{December 21, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+This report documents the planning, networking, web portal, Linux configuration, Python log analysis, and security hardening for TechNova Secure Solutions (85-device office). All deliverables are version-controlled in GitHub.
+\end{abstract}
+\section{Module 1: Hardware and OS Plan}
+Reference PC: Dell OptiPlex 9020 (i7-4770, 22 GB RAM, 838 GB storage). Staff PC budget: PKR 106,000 ($\le$ 120,000). Server budget: PKR 244,000 ($\le$ 300,000). Developers use Windows 11 with a Linux VM to isolate server testing safely.
+\section{Module 2: Network Design}
+\begin{table}[h]\centering
+\begin{tabular}{|l|l|l|l|c|}
+\hline Group & Network & Mask & Gateway & Usable \\ \hline
+Staff (50) & 192.168.20.0/26 & 255.255.255.192 & 192.168.20.1 & 62 \\
+Developers (25) & 192.168.20.64/27 & 255.255.255.224 & 192.168.20.65 & 30 \\
+Guests (10) & 192.168.20.96/28 & 255.255.255.240 & 192.168.20.97 & 14 \\ \hline
+\end{tabular}
+\caption{VLSM IP Plan for 192.168.20.0/24}
+\end{table}
+Star topology using Cat6 straight-through cables (easy troubleshooting, central switch is single point of failure). Note: Packet Tracer was unavailable locally.
+\section{Module 3: Company Website}
+Built semantic HTML5, responsive CSS Flexbox (600px media query), JS form validation, and a light/dark mode toggle.
+\section{Module 4: Linux Server}
+Prepared setup script (\texttt{linux/setup\_office.sh}) for \texttt{/srv/technova} permissions, UFW baseline, and SSH hardening. Docker/VirtualBox were unavailable locally.
+\section{Module 5: Login Log Investigation}
+Analyzed 451 records in \texttt{auth\_log.csv} (293 SUCCESS, 158 FAILED).
+\begin{lstlisting}[language=Python]
+failed = df[df['result'] == 'FAILED']
+top5 = failed['source_ip'].value_counts().head(5)
+sus = top5[top5 > 10]
+\end{lstlisting}
+Flagged IPs: \texttt{203.0.113.45} (85 fails + 1 admin SUCCESS), \texttt{198.51.100.23} (42 fails), \texttt{192.0.2.77} (12 fails).
+\section{Module 6: Security Hardening}
+\begin{itemize}
+\item Created standard user \texttt{opsuser} and enforced password policy (min 8 chars, max age 90 days).
+\item Blocked suspicious IP and inbound TCP port 23 via Windows Firewall.
+\item Configured read-only share permissions and ran Windows Defender QuickScan.
+\end{itemize}
+\section{Conclusion}
+Hardware, VLSM, website, log analysis, and security plans are complete. For final polish, Packet Tracer pings, Docker deployment, and screenshots should be added from a lab PC.
+\end{document}
