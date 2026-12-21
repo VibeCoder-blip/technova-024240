@@ -27,3 +27,6 @@ Commands:
   Start-MpScan -ScanType QuickScan
   Get-MpComputerStatus | Select-Object QuickScanEndTime, AntivirusEnabled
 Note: Set Advanced Sharing permissions so opsuser has Read and Admin has Full Control.
+
+## Defender Scan Note
+Windows Defender (WinDefend / MpCmdRun.exe / MSFT_MpScan) is not installed or is disabled on this host OS (HRESULT 0x80041010 / ObjectNotFound). Screenshots captured as evidence.
