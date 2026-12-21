@@ -1,0 +1,11 @@
+﻿# Module 4 Commands (Reference - Docker/VirtualBox not installed locally)
+docker run -it --name technova-server ubuntu bash
+mkdir -p /srv/technova/{staff,dev,guest}
+groupadd staffgrp; groupadd devgrp; groupadd guestgrp
+useradd -m -G staffgrp staff1; useradd -m -G devgrp dev1; useradd -m -G guestgrp guest1
+chown root:staffgrp /srv/technova/staff; chmod 770 /srv/technova/staff
+chown root:devgrp /srv/technova/dev; chmod 770 /srv/technova/dev
+chown root:guestgrp /srv/technova/guest; chmod 755 /srv/technova/guest
+ls -l /srv/technova
+chmod +x server_report.sh && ./server_report.sh > report_output.txt
+docker run -d --name technova-web -p 8080:80 -v "$PWD/web:/usr/share/nginx/html:ro" nginx

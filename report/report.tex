@@ -1,16 +1,26 @@
 ﻿\documentclass[11pt,a4paper]{article}
 \usepackage[margin=1in]{geometry}
 \usepackage{listings,graphicx,hyperref}
-\title{Lab 14: Digital Office in a Box \\ TechNova Secure Solutions}
-\author{Abdul Hadi (Roll No: 024240)}
-\date{December 21, 2026}
 \begin{document}
-\maketitle
+\begin{titlepage}
+\centering
+\vspace*{2.5cm}
+{\LARGE \textbf{Lab 14: Digital Office in a Box}\par}
+\vspace{0.5cm}
+{\Large TechNova Secure Solutions\par}
+\vspace{2cm}
+{\large \textbf{Name:} Abdul Hadi\par}
+{\large \textbf{Roll No:} 024240\par}
+{\large \textbf{Course:} Computer Workshop (BSAIT, IIUI)\par}
+\vspace{1.5cm}
+{\large \textbf{Date:} December 21, 2026\par}
+\vfill
+\end{titlepage}
 \begin{abstract}
-This report documents the planning, networking, web portal, Linux configuration, Python log analysis, and security hardening for TechNova Secure Solutions (85-device office). All deliverables are version-controlled in GitHub.
+This report documents the hardware plan, VLSM network design, responsive company website, Linux server scripts, Python login log analysis, and security hardening for TechNova Secure Solutions (85-device office). All project files are version-controlled on GitHub at \url{https://github.com/VibeCoder-blip/technova-024240}.
 \end{abstract}
 \section{Module 1: Hardware and OS Plan}
-Reference PC: Dell OptiPlex 9020 (i7-4770, 22 GB RAM, 838 GB storage). Staff PC budget: PKR 106,000 ($\le$ 120,000). Server budget: PKR 244,000 ($\le$ 300,000). Developers use Windows 11 with a Linux VM to isolate server testing safely.
+Reference PC: Dell OptiPlex 9020 (i7-4770, 22 GB RAM, 838 GB storage). Chosen budgets stay under limits: Staff PC (PKR 106,000 $\le$ 120,000) and Office Server (PKR 244,000 $\le$ 300,000). Developers use Windows 11 with a Linux VM for isolated server testing.
 \section{Module 2: Network Design}
 \begin{table}[h]\centering
 \begin{tabular}{|l|l|l|l|c|}
@@ -21,25 +31,30 @@ Guests (10) & 192.168.20.96/28 & 255.255.255.240 & 192.168.20.97 & 14 \\ \hline
 \end{tabular}
 \caption{VLSM IP Plan for 192.168.20.0/24}
 \end{table}
-Star topology using Cat6 straight-through cables (easy troubleshooting, central switch is single point of failure). Note: Packet Tracer was unavailable locally.
+\begin{figure}[h]\centering
+\fbox{\parbox{0.75\textwidth}{\centering\textbf{Developers Star Topology}\\[4pt]
+PC1, PC2, PC3, Server $\longleftrightarrow$ Switch (Cat6 Straight-Through)\\
+Subnet: 192.168.20.64/27 \quad Gateway: 192.168.20.65}}
+\caption{Logical Star Topology for Developers Subnet (Packet Tracer not installed locally)}
+\end{figure}
 \section{Module 3: Company Website}
-Built semantic HTML5, responsive CSS Flexbox (600px media query), JS form validation, and a light/dark mode toggle.
+Built semantic HTML5 (\texttt{web/index.html}), responsive CSS Flexbox with a 600px media query (\texttt{web/style.css}), JavaScript form validation, and a light/dark mode toggle (\texttt{web/script.js}).
 \section{Module 4: Linux Server}
-Prepared setup script (\texttt{linux/setup\_office.sh}) for \texttt{/srv/technova} permissions, UFW baseline, and SSH hardening. Docker/VirtualBox were unavailable locally.
+Prepared \texttt{linux/server\_report.sh} and \texttt{linux/commands.txt} to configure \texttt{/srv/technova} permissions and publish the site via nginx. Docker and VirtualBox were not available locally.
 \section{Module 5: Login Log Investigation}
-Analyzed 451 records in \texttt{auth\_log.csv} (293 SUCCESS, 158 FAILED).
+Analyzed 451 records in \texttt{auth\_log.csv} (293 SUCCESS, 158 FAILED). Using a threshold of $>10$ failed attempts flagged external attackers while sparing internal user \texttt{bilal}.
 \begin{lstlisting}[language=Python]
 failed = df[df['result'] == 'FAILED']
 top5 = failed['source_ip'].value_counts().head(5)
 sus = top5[top5 > 10]
 \end{lstlisting}
-Flagged IPs: \texttt{203.0.113.45} (85 fails + 1 admin SUCCESS), \texttt{198.51.100.23} (42 fails), \texttt{192.0.2.77} (12 fails).
+Flagged IPs: \texttt{203.0.113.45} (85 fails, plus 1 admin SUCCESS at 02:41:12), \texttt{198.51.100.23} (42 fails), and \texttt{192.0.2.77} (12 fails). Saved to \texttt{suspicious\_ips.txt} and \texttt{block\_ips.bat}.
 \section{Module 6: Security Hardening}
 \begin{itemize}
-\item Created standard user \texttt{opsuser} and enforced password policy (min 8 chars, max age 90 days).
-\item Blocked suspicious IP and inbound TCP port 23 via Windows Firewall.
-\item Configured read-only share permissions and ran Windows Defender QuickScan.
+\item Standard user \texttt{opsuser} creation and password policy (min 8 chars, max age 90 days).
+\item Firewall rules blocking \texttt{203.0.113.45} and inbound TCP port 23.
+\item Read-only share \texttt{TechNova\_Share} and Defender QuickScan commands documented in \texttt{security/evidence.md}.
 \end{itemize}
 \section{Conclusion}
-Hardware, VLSM, website, log analysis, and security plans are complete. For final polish, Packet Tracer pings, Docker deployment, and screenshots should be added from a lab PC.
+Hardware, VLSM addressing, web portal, Python log analysis, and security plans are complete and pushed to GitHub. Due to local environment limits, Cisco Packet Tracer and Docker/VM execution are documented as future lab-PC steps.
 \end{document}
