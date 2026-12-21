@@ -1,0 +1,48 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TechNova Secure Solutions — Digital Office Portal</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+    body { background: #0f172a; color: #f8fafc; line-height: 1.6; }
+    header { background: linear-gradient(135deg, #1e293b, #0ea5e9); padding: 3rem 1.5rem; text-align: center; }
+    header h1 { font-size: 2.2rem; margin-bottom: 0.4rem; }
+    header p { opacity: 0.9; font-size: 1rem; }
+    .container { max-width: 960px; margin: 2rem auto; padding: 0 1.2rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 1.2rem; }
+    .card h3 { color: #38bdf8; margin-bottom: 0.4rem; }
+    table { width: 100%; border-collapse: collapse; margin-top: 1rem; background: #1e293b; border-radius: 8px; overflow: hidden; }
+    th, td { padding: 0.75rem 1rem; text-align: left; border-bottom: 1px solid #334155; }
+    th { background: #0284c7; color: #fff; }
+    footer { text-align: center; padding: 1.5rem; color: #94a3b8; font-size: 0.9rem; margin-top: 2rem; border-top: 1px solid #1e293b; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>TechNova Secure Solutions</h1>
+    <p>Digital Office in a Box — 85-Device Internal IT Portal (Lab 14)</p>
+  </header>
+  <div class="container">
+    <div class="grid">
+      <div class="card"><h3>Staff Network</h3><p>50 Devices · VLAN 10<br><code>192.168.10.0/26</code></p></div>
+      <div class="card"><h3>Developers</h3><p>25 Devices · VLAN 20<br><code>192.168.10.64/27</code></p></div>
+      <div class="card"><h3>Guest Wi-Fi</h3><p>10 Devices · VLAN 30<br><code>192.168.10.96/28</code> (Isolated)</p></div>
+      <div class="card"><h3>Servers & Admin</h3><p>Reserved · VLAN 40<br><code>192.168.10.112/28</code></p></div>
+    </div>
+    <div class="card">
+      <h3>IT Security & Acceptable Use Quick Guide</h3>
+      <table>
+        <tr><th>Policy</th><th>Requirement</th></tr>
+        <tr><td>Guest Isolation</td><td>Guests are restricted to internet-only access (no LAN access).</td></tr>
+        <tr><td>Passwords & MFA</td><td>Minimum 12-character passwords with MFA enabled on admin portals.</td></tr>
+        <tr><td>Backups</td><td>Automated daily backups stored on isolated VLAN 40 storage.</td></tr>
+        <tr><td>IT Helpdesk</td><td>helpdesk@technova.local · Ext. 101</td></tr>
+      </table>
+    </div>
+  </div>
+  <footer>Managed by Abdul Hadi (Roll No: 024240) · Lab 14 Digital Office in a Box</footer>
+</body>
+</html>
