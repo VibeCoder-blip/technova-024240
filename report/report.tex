@@ -1,60 +1,197 @@
-﻿\documentclass[11pt,a4paper]{article}
-\usepackage[margin=1in]{geometry}
-\usepackage{listings,graphicx,hyperref}
+\documentclass[11pt, a4paper]{article}
+\usepackage[a4paper, margin=2.2cm]{geometry}
+\usepackage{fontspec}
+\usepackage[english, bidi=basic, provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{english}
+\babelfont{rm}{Noto Sans}
+\usepackage{booktabs}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{hyperref}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    urlcolor=blue
+}
+
+\lstset{
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    frame=single,
+    backgroundcolor=\color{gray!10},
+    keywordstyle=\color{blue},
+    commentstyle=\color{green!50!black},
+    stringstyle=\color{red!70!black}
+}
+
 \begin{document}
+
+% ==================== TITLE PAGE ====================
 \begin{titlepage}
-\centering
-\vspace*{2.5cm}
-{\LARGE \textbf{Lab 14: Digital Office in a Box}\par}
-\vspace{0.5cm}
-{\Large TechNova Secure Solutions\par}
-\vspace{2cm}
-{\large \textbf{Name:} Abdul Hadi\par}
-{\large \textbf{Roll No:} 024240\par}
-{\large \textbf{Course:} Computer Workshop (BSAIT, IIUI)\par}
-\vspace{1.5cm}
-{\large \textbf{Date:} December 21, 2026\par}
-\vfill
+    \centering
+    \vspace*{1.5cm}
+    {\Large \textbf{International Islamic University, Islamabad}}\\[0.3cm]
+    {\large Faculty of Engineering and Technology}\\
+    {\large Department of Electrical and Computer Engineering}\\[2cm]
+
+    {\Huge \textbf{Lab 14: Digital Office in a Box}}\\[0.4cm]
+    {\Large TechNova Secure Solutions}\\[2cm]
+
+    \textbf{Course:} Computer Workshop\\
+    \textbf{Student Name:} Abdul Hadi\\
+    \textbf{Roll No.:} 024240\\
+    \textbf{Repository:} \url{https://github.com/VibeCoder-blip/technova-024240}\\
+    \textbf{Date:} December 22, 2026\\[2.5cm]
+
+    \vfill
+    \begin{abstract}
+        \noindent TechNova Secure Solutions is a simulated IT infrastructure project for an 85-device office across Staff (50), Developers (25), and Guests (10). This report documents the hardware and OS planning, VLSM network design and Cisco Packet Tracer simulation, responsive company website deployment via Docker Nginx, Linux server permission hardening, Python-based authentication log investigation, and Windows security hardening. All project files, scripts, and evidence are maintained in a version-controlled GitHub repository.
+    \end{abstract}
+    \vspace*{1cm}
 \end{titlepage}
-\begin{abstract}
-This report documents the hardware plan, VLSM network design, responsive company website, Linux server scripts, Python login log analysis, and security hardening for TechNova Secure Solutions (85-device office). All project files are version-controlled on GitHub at \url{https://github.com/VibeCoder-blip/technova-024240}.
-\end{abstract}
+
+\tableofcontents
+\newpage
+
+% ==================== MODULE 1 ====================
 \section{Module 1: Hardware and OS Plan}
-Reference PC: Dell OptiPlex 9020 (i7-4770, 22 GB RAM, 838 GB storage). Chosen budgets stay under limits: Staff PC (PKR 106,000 $\le$ 120,000) and Office Server (PKR 244,000 $\le$ 300,000). Developers use Windows 11 with a Linux VM for isolated server testing.
-\section{Module 2: Network Design}
-\begin{table}[h]\centering
-\begin{tabular}{|l|l|l|l|c|}
-\hline Group & Network & Mask & Gateway & Usable \\ \hline
-Staff (50) & 192.168.20.0/26 & 255.255.255.192 & 192.168.20.1 & 62 \\
-Developers (25) & 192.168.20.64/27 & 255.255.255.224 & 192.168.20.65 & 30 \\
-Guests (10) & 192.168.20.96/28 & 255.255.255.240 & 192.168.20.97 & 14 \\ \hline
-\end{tabular}
-\caption{VLSM IP Plan for 192.168.20.0/24}
+We inspected the current lab PC using PowerShell (\texttt{Get-CimInstance} and \texttt{Get-PhysicalDisk}) to document existing hardware capabilities:
+\begin{itemize}
+    \item \textbf{Motherboard:} Dell Inc. \texttt{0PC5F7}
+    \item \textbf{CPU:} Intel(R) Core(TM) i7-4770 @ 3.40GHz
+    \item \textbf{RAM:} 21.9 GB DDR3
+    \item \textbf{Storage:} Kingston \texttt{SA400S37240G} SSD (224 GB), WD \texttt{WD5000AAKX} HDD (466 GB), and WD \texttt{WD1600AAJS} (149 GB)
+\end{itemize}
+
+\begin{table}[H]
+    \centering
+    \caption{Staff Workstation Build (Budget Limit: PKR 120,000)}
+    \begin{tabular}{@{}lllp{4.8cm}@{}}
+        \toprule
+        \textbf{Component} & \textbf{Your Choice} & \textbf{Price (PKR)} & \textbf{Reason} \\ \midrule
+        CPU & Intel Core i3-12100 & 32,000 & Strong single-core speed for office apps \\
+        Motherboard & MSI PRO H610M-E DDR4 & 24,000 & LGA1700, M.2 NVMe, Gigabit LAN \\
+        RAM & 16 GB (2x8) DDR4 3200 & 11,500 & Smooth daily multitasking \\
+        Storage & 512 GB NVMe M.2 SSD & 10,500 & Fast boot and app loading \\
+        PSU & Corsair CV450 450W Bronze & 11,000 & Stable, surge-protected power \\
+        Case/Misc. & Mid-Tower ATX + Cooler & 9,000 & Good airflow within budget \\ \midrule
+        \textbf{Total} & & \textbf{98,000} & \textbf{Under PKR 120,000 limit} \\ \bottomrule
+    \end{tabular}
 \end{table}
-\begin{figure}[h]\centering
-\fbox{\parbox{0.75\textwidth}{\centering\textbf{Developers Star Topology}\\[4pt]
-PC1, PC2, PC3, Server $\longleftrightarrow$ Switch (Cat6 Straight-Through)\\
-Subnet: 192.168.20.64/27 \quad Gateway: 192.168.20.65}}
-\caption{Logical Star Topology for Developers Subnet (Packet Tracer not installed locally)}
-\end{figure}
+
+\begin{table}[H]
+    \centering
+    \caption{Small Office Server Build (Budget Limit: PKR 300,000)}
+    \begin{tabular}{@{}lllp{4.8cm}@{}}
+        \toprule
+        \textbf{Component} & \textbf{Your Choice} & \textbf{Price (PKR)} & \textbf{Reason} \\ \midrule
+        CPU & Intel Core i5-13500 & 78,000 & 14C/20T for Docker and web hosting \\
+        Motherboard & ASUS Prime B760M-A WiFi & 45,000 & 4 RAM slots, dual M.2, 2.5G LAN \\
+        RAM & 32 GB (2x16) DDR4 3200 & 22,000 & Supports containers and SMB shares \\
+        Storage & 1 TB NVMe + 2 TB HDD & 36,000 & Fast OS/Docker plus backup capacity \\
+        PSU & Corsair CX650 650W Bronze & 18,000 & Reliable 24/7 operation headroom \\
+        Case \& UPS & Airflow Chassis + 1kVA UPS & 42,000 & Cooling and outage protection \\ \midrule
+        \textbf{Total} & & \textbf{241,000} & \textbf{Under PKR 300,000 limit} \\ \bottomrule
+    \end{tabular}
+\end{table}
+
+\textbf{Developer OS Plan:} We selected \textbf{Windows 11 Pro with Linux VM / WSL 2 (Docker Desktop)} because it allows seamless development of Linux containers and Bash scripts while keeping Windows tools available without rebooting. The main risk is \textbf{higher RAM and CPU overhead}, which we mitigate by provisioning 16--32 GB RAM.
+
+% ==================== MODULE 2 ====================
+\section{Module 2: Network Design}
+The assigned block \texttt{192.168.20.0/24} was divided using Variable Length Subnet Masking (VLSM), allocating the largest subnet first to avoid overlaps. The first usable host in each subnet serves as the default gateway.
+
+\begin{table}[H]
+    \centering
+    \caption{VLSM IP Addressing Plan for TechNova (\texttt{192.168.20.0/24})}
+    \begin{tabular}{@{}llllll@{}}
+        \toprule
+        \textbf{Subnet} & \textbf{Network} & \textbf{Mask (Prefix)} & \textbf{Gateway} & \textbf{Last Host} & \textbf{Broadcast} \\ \midrule
+        Staff (50) & 192.168.20.0 & 255.255.255.192 (/26) & 192.168.20.1 & 192.168.20.62 & 192.168.20.63 \\
+        Developers (25) & 192.168.20.64 & 255.255.255.224 (/27) & 192.168.20.65 & 192.168.20.94 & 192.168.20.95 \\
+        Guests (10) & 192.168.20.96 & 255.255.255.240 (/28) & 192.168.20.97 & 192.168.20.110 & 192.168.20.111 \\ \bottomrule
+    \end{tabular}
+\end{table}
+
+In Cisco Packet Tracer (\texttt{network/office.pkt}), the Developers subnet was built using a \textbf{Star topology} with a Layer 2 \texttt{2960} switch connected via \textbf{Copper Straight-Through} cables (used between unlike devices: PCs/Server to Switch) to three PCs (\texttt{PC4: .66}, \texttt{PC1: .67}, \texttt{PC2: .68}) and one server (\texttt{Server1: .69}).
+\begin{itemize}
+    \item \textbf{Topology Advantage:} Easy to manage and troubleshoot; a single cable or PC failure does not affect the rest of the network.
+    \item \textbf{Topology Disadvantage:} The central switch is a single point of failure; if it loses power, all devices go offline.
+    \item \textbf{Verification:} Initially, an unconfigured multilayer switch (\texttt{C9200L}) caused ping timeouts; switching to a \texttt{2960} switch yielded 4/4 replies (\texttt{0\% loss}, \texttt{TTL=128}, \texttt{time<1ms}).
+\end{itemize}
+
+% ==================== MODULE 3 ====================
 \section{Module 3: Company Website}
-Built semantic HTML5 (\texttt{web/index.html}), responsive CSS Flexbox with a 600px media query (\texttt{web/style.css}), JavaScript form validation, and a light/dark mode toggle (\texttt{web/script.js}).
-\section{Module 4: Linux Server}
-Prepared \texttt{linux/server\_report.sh} and \texttt{linux/commands.txt} to configure \texttt{/srv/technova} permissions and publish the site via nginx. Docker and VirtualBox were not available locally.
+We built a responsive landing page in \texttt{web/index.html}, \texttt{web/style.css}, and \texttt{web/script.js} using semantic HTML5 (\texttt{header}, \texttt{main}, \texttt{section}, \texttt{footer}), Flexbox layout, and a \texttt{@media (max-width: 600px)} breakpoint. Features include:
+\begin{itemize}
+    \item A dark/light mode toggle button in the navigation bar.
+    \item An Office IP Plan HTML table extension displaying the VLSM subnets.
+    \item Client-side JavaScript form validation showing red error messages for invalid emails or messages shorter than 10 characters without reloading the page.
+\end{itemize}
+The website was served via Docker Nginx on \texttt{http://localhost:8080} and verified at full desktop width, \texttt{400px} mobile width, and with validation errors active.
+
+% ==================== MODULE 4 ====================
+\section{Module 4: Linux Server and Containers}
+We chose \textbf{Docker Desktop (WSL 2)} because it provides lightweight, reproducible Ubuntu and Nginx containers. Inside the Linux container:
+\begin{enumerate}
+    \item Created \texttt{/srv/technova/\{staff,dev,guest\}} with dedicated groups (\texttt{tn\_staff}, \texttt{tn\_dev}, \texttt{tn\_guest}) and users (\texttt{suser}, \texttt{duser}, \texttt{guser}).
+    \item Applied permissions \texttt{770} on \texttt{staff} and \texttt{dev}, and \texttt{750} on \texttt{guest}, verified with \texttt{ls -la /srv/technova}.
+    \item Wrote and executed \texttt{linux/server\_report.sh} (after stripping Windows BOM/CRLF line endings) to save date, hostname, disk usage (\texttt{df -h /}), and folder listings cleanly to \texttt{linux/report\_output.txt}.
+    \item Published the Module 3 website using \texttt{nginx:latest} mapped to host port \texttt{8080}.
+\end{enumerate}
+
+% ==================== MODULE 5 ====================
 \section{Module 5: Login Log Investigation}
-Analyzed 451 records in \texttt{auth\_log.csv} (293 SUCCESS, 158 FAILED). Using a threshold of $>10$ failed attempts flagged external attackers while sparing internal user \texttt{bilal}.
-\begin{lstlisting}[language=Python]
+We analyzed the real \texttt{auth\_log.csv} dataset (\textbf{451 records}: \textbf{293 SUCCESS}, \textbf{158 FAILED}) using Python (\texttt{pandas} and \texttt{matplotlib}) in \texttt{python/log\_analysis.ipynb}. A suspicious threshold of \textbf{$>10$ failed attempts} was chosen to isolate automated brute-force sources while excluding normal internal user typos.
+
+\begin{itemize}
+    \item \textbf{Top 5 Failed IPs:} \texttt{203.0.113.45} (85), \texttt{198.51.100.23} (42), \texttt{192.0.2.77} (12), \texttt{192.168.20.31} (7), \texttt{198.51.100.88} (6).
+    \item \textbf{Artifacts Generated:} Saved flagged IPs to \texttt{python/suspicious\_ips.txt} and Windows Firewall commands to \texttt{python/block\_ips.bat}.
+    \item \textbf{Extension Findings:} \texttt{203.0.113.45} achieved a \texttt{SUCCESS} login as \texttt{admin} at \texttt{2026-12-10 02:41:12} (possible break-in) during the busiest failed hour (\texttt{02:00}).
+\end{itemize}
+
+\begin{lstlisting}[language=Python,caption=Core Python analysis and firewall rule generation]
+import pandas as pd
+df = pd.read_csv('auth_log.csv')
 failed = df[df['result'] == 'FAILED']
 top5 = failed['source_ip'].value_counts().head(5)
 sus = top5[top5 > 10]
+cmds = [f'netsh advfirewall firewall add rule name="Block {ip}" dir=in action=block remoteip={ip}' for ip in sus.index]
+open('block_ips.bat', 'w').write('\n'.join(cmds))
 \end{lstlisting}
-Flagged IPs: \texttt{203.0.113.45} (85 fails, plus 1 admin SUCCESS at 02:41:12), \texttt{198.51.100.23} (42 fails), and \texttt{192.0.2.77} (12 fails). Saved to \texttt{suspicious\_ips.txt} and \texttt{block\_ips.bat}.
-\section{Module 6: Security Hardening}
+
+\begin{figure}[H]
+    \centering
+    \framebox{\parbox{0.85\textwidth}{\centering
+        \vspace{0.6cm}
+        \textbf{Figure Placeholder: Top 5 Failed Login Source IPs Bar Chart}\\[0.2cm]
+        Refer to \texttt{screenshots/top5\_failed\_ips.png} in the GitHub repository:\\
+        203.0.113.45 (85), 198.51.100.23 (42), 192.0.2.77 (12), 192.168.20.31 (7), 198.51.100.88 (6).
+        \vspace{0.6cm}
+    }}
+    \caption{Top 5 failed login source IPs from \texttt{auth\_log.csv} ($n=451$) with suspicious threshold ($>10$).}
+\end{figure}
+
+% ==================== MODULE 6 ====================
+\section{Module 6: Secure the Office}
+Using an elevated PowerShell terminal, we applied baseline Windows security controls and documented outputs in \texttt{security/evidence.md}:
 \begin{itemize}
-\item Standard user \texttt{opsuser} creation and password policy (min 8 chars, max age 90 days).
-\item Firewall rules blocking \texttt{203.0.113.45} and inbound TCP port 23.
-\item Read-only share \texttt{TechNova\_Share} and Defender QuickScan commands documented in \texttt{security/evidence.md}.
+    \item Created standard user \texttt{opsuser} and confirmed it is excluded from \texttt{Administrators}.
+    \item Enforced password policy via \texttt{net accounts} (\texttt{minpwlen:8}, \texttt{maxpwage:90}). \emph{Note: The initial BEFORE snapshot was not captured separately, and Windows Home complexity policy is managed via local limits.}
+    \item Blocked inbound traffic from \texttt{203.0.113.45} and \textbf{TCP port 23} (Telnet) using \texttt{netsh advfirewall}.
+    \item Created \texttt{TechNova\_Share} with \texttt{Read} access for \texttt{opsuser} and \texttt{Full} control for \texttt{Administrators}, verified via \texttt{Get-SmbShareAccess}.
+    \item Attempted Windows Defender QuickScan; documented WMI error \texttt{0x80041010 (Invalid class)} because Defender is disabled/absent on this OS build.
 \end{itemize}
+
+% ==================== CONCLUSION ====================
 \section{Conclusion}
-Hardware, VLSM addressing, web portal, Python log analysis, and security plans are complete and pushed to GitHub. Due to local environment limits, Cisco Packet Tracer and Docker/VM execution are documented as future lab-PC steps.
+All six technical modules of Lab 14 were successfully planned, implemented, and documented in Git. What worked well included the VLSM subnetting, Docker-based Ubuntu/Nginx deployment, responsive website validation, Python threat investigation, and firewall/SMB hardening. Key challenges encountered---including a multilayer switch ping issue in Packet Tracer, UTF-8 BOM/CRLF formatting in \texttt{server\_report.sh}, and a missing Defender WMI class---were diagnosed and resolved or documented transparently.
+
+\subsection*{Final GitHub Repository Status}
+All project folders (\texttt{docs}, \texttt{linux}, \texttt{network}, \texttt{python}, \texttt{report}, \texttt{screenshots}, \texttt{security}, and \texttt{web}) along with \texttt{README.md} are live and synchronized on \url{https://github.com/VibeCoder-blip/technova-024240} (\textbf{22 commits} on \texttt{main}), including the latest Linux report output (\texttt{1a84ed3}) and uploaded screenshot evidence (\texttt{c087027}).
+
+Future improvements include adding a router for inter-VLAN routing between Staff and Developers, automating Docker builds with a \texttt{Dockerfile}, and enabling centralized SIEM log monitoring.
+
 \end{document}
