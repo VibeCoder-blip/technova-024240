@@ -1,4 +1,4 @@
-﻿#!/bin/bash
+#!/bin/bash
 echo "Date: $(date)"
 echo "Hostname: $(hostname)"
 echo "Disk Usage:"
